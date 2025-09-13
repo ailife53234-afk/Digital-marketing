@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Saurav Yadav</title>
+    <style>
+        :root {
+            --admin-primary: #5a67d8;
+            --admin-bg: #f7fafc;
+            --admin-card-bg: #ffffff;
+            --admin-text: #2d3748;
+            --admin-sidebar: #1a202c;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; margin: 0; background-color: var(--admin-bg); color: var(--admin-text); }
+        .admin-wrapper { display: flex; }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background: var(--admin-sidebar); color: white; height: 100vh; position: fixed; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; font-size: 1.5em; font-weight: 700; text-align: center; border-bottom: 1px solid #4a5568; }
+        .sidebar-nav { flex-grow: 1; }
+        .sidebar-nav a { display: block; padding: 15px 20px; color: #a0aec0; text-decoration: none; transition: all 0.2s; border-left: 3px solid transparent; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: #2d3748; color: white; border-left-color: var(--admin-primary); }
+        
+        /* Main Content */
+        .main-content { margin-left: 250px; width: calc(100% - 250px); padding: 30px; }
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2em; margin-bottom: 20px; }
+        
+        /* Dashboard Cards */
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .dash-card { background: var(--admin-card-bg); padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); }
+        .dash-card h3 { margin: 0 0 10px; font-size: 1em; color: #718096; }
+        .dash-card .value { font-size: 2.2em; font-weight: 700; }
+        
+        /* Forms & Tables */
+        .card { background: var(--admin-card-bg); padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); margin-top: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .btn { padding: 12px 20px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--admin-primary); color: white; }
+        .btn-danger { background: #e53e3e; color: white; }
+        .btn-secondary { background: #e2e8f0; color: var(--admin-text); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #edf2f7; }
+        
+        /* Rich Text Editor */
+        .rich-text-editor { border: 1px solid #cbd5e0; border-radius: 6px; }
+        .editor-toolbar { padding: 8px; background: #edf2f7; border-bottom: 1px solid #cbd5e0; }
+        .editor-toolbar button, .editor-toolbar input[type="file"] { margin-right: 5px; padding: 5px 8px; border: 1px solid #a0aec0; background: white; cursor: pointer; }
+        .editor-content { min-height: 200px; padding: 10px; outline: none; }
+
+        /* NEW MEDIA UPLOADER STYLES */
+        #media-dropzone {
+            border: 2px dashed #a0aec0;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        #media-dropzone:hover { background-color: #edf2f7; border-color: var(--admin-primary); }
+        #media-dropzone-icon { font-size: 2.5em; color: var(--admin-primary); }
+        #media-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; margin-top: 20px; }
+        .preview-item { position: relative; border-radius: 8px; overflow: hidden; }
+        .preview-item img, .preview-item video { width: 100%; height: 120px; object-fit: cover; display: block; }
+        .remove-media-btn { position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-weight: bold; }
+        .cover-badge { position: absolute; bottom: 5px; left: 5px; background: var(--admin-primary); color: white; padding: 3px 8px; font-size: 0.7em; border-radius: 4px; font-weight: 600; }
+        
+        /* Mobile Nav */
+        .bottom-nav { display: none; }
+        
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; width: 100%; padding: 15px; padding-bottom: 80px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; width: 100%; background: var(--admin-sidebar); justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.2); z-index: 100; }
+            .bottom-nav a { color: #a0aec0; text-decoration: none; text-align: center; font-size: 0.8em; }
+            .bottom-nav a.active { color: white; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">Saurav Yadav</div>
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <a href="#" class="active" onclick="showSection('dashboard-section', this)">Dashboard</a>
+                <a href="#" onclick="showSection('products-section', this)">Products</a>
+                <a href="#" onclick="showSection('orders-section', this)">Orders</a>
+                <a href="#" onclick="showSection('settings-section', this)">Settings</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section id="dashboard-section" class="page-section active">
+                <h1>Dashboard</h1>
+                <div class="dashboard-cards">
+                    <div class="dash-card"><h3>Total Products</h3><div class="value" id="total-products">0</div></div>
+                    <div class="dash-card"><h3>Total Orders</h3><div class="value" id="total-orders">0</div></div>
+                    <div class="dash-card"><h3>Total Sales</h3><div class="value" id="total-sales">₹0</div></div>
+                </div>
+            </section>
+            
+            <!-- Products -->
+            <section id="products-section" class="page-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h1>Products</h1>
+                    <button class="btn btn-primary" onclick="showSection('add-product-section')">Add New Product</button>
+                </div>
+                <div class="card"><table id="products-table"><thead><tr><th>Image</th><th>Title</th><th>Price</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+            </section>
+            
+            <!-- Add/Edit Product -->
+            <section id="add-product-section" class="page-section">
+                <h1 id="form-title">Add New Product</h1>
+                <form id="product-form" class="card">
+                    <input type="hidden" id="product-id">
+                    <div class="form-group">
+                        <label for="title">Product Title</label>
+                        <input type="text" id="title" required>
+                    </div>
+                    
+                    <!-- NEW MEDIA UPLOADER -->
+                    <div class="form-group">
+                        <label>Media (Images & Video)</label>
+                        <input type="file" id="media-input" multiple accept="image/*,video/*" style="display: none;">
+                        <div id="media-dropzone" onclick="document.getElementById('media-input').click()">
+                            <div id="media-dropzone-icon">🖼️</div>
+                            <p><b>Add images or video</b></p>
+                            <span style="font-size: 0.9em; color: #718096;">or drag and drop</span>
+                        </div>
+                        <div id="media-preview"></div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="originalPrice">Original Price (₹)</label>
+                            <input type="number" id="originalPrice" required oninput="calculateDiscount()">
+                        </div>
+                        <div class="form-group">
+                            <label for="offerPrice">Offer Price (₹)</label>
+                            <input type="number" id="offerPrice" required oninput="calculateDiscount()">
+                        </div>
+                    </div>
+                    <p>Auto Discount: <span id="discount-percent">0</span>%</p>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <div class="rich-text-editor">
+                            <div class="editor-toolbar">
+                                <button type="button" onclick="formatDoc('bold')"><b>B</b></button>
+                                <button type="button" onclick="formatDoc('italic')"><i>I</i></button>
+                                <button type="button" onclick="formatDoc('insertUnorderedList')">UL</button>
+                                <label>Insert Image: <input type="file" accept="image/*" onchange="insertImageInEditor(event)"></label>
+                            </div>
+                            <div id="description" class="editor-content" contenteditable="true"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Delivery Asset</h3>
+                         <div class="form-group"><label for="deliveryType">Delivery Type</label><select id="deliveryType" onchange="toggleDeliveryInput()"><option value="file">File (PDF, ZIP, etc.)</option><option value="link">Website Link</option></select></div>
+                        <div id="delivery-file-input" class="form-group"><label for="deliveryFile">Upload File</label><input type="file" id="deliveryFile"></div>
+                         <div id="delivery-link-input" class="form-group" style="display:none;"><label for="deliveryLink">Enter Website Link</label><input type="url" id="deliveryLink" placeholder="https://example.com/course"></div>
+                    </div>
+                    
+                    <div class="card">
+                         <h3>Payment QR Code</h3>
+                          <div class="form-group"><label for="qrCode">Upload QR Code Image</label><input type="file" id="qrCode" accept="image/*"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Referral Settings</h3>
+                         <div class="form-grid"><div class="form-group"><label for="referralCode">Referral Code</label><input type="text" id="referralCode"></div><div class="form-group"><label for="referralDiscount">Discount %</label><input type="number" id="referralDiscount" min="0" max="100"></div></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Ratings & Reviews Simulation</h3>
+                        <div class="form-grid">
+                            <div class="form-group"><label>5 ★</label><input type="number" id="rating-5" value="0"></div>
+                            <div class="form-group"><label>4 ★</label><input type="number" id="rating-4" value="0"></div>
+                            <div class="form-group"><label>3 ★</label><input type="number" id="rating-3" value="0"></div>
+                            <div class="form-group"><label>2 ★</label><input type="number" id="rating-2" value="0"></div>
+                            <div class="form-group"><label>1 ★</label><input type="number" id="rating-1" value="0"></div>
+                        </div>
+                        <h4>Add a Review</h4>
+                        <div id="reviews-container"></div>
+                        <button type="button" class="btn btn-secondary" onclick="addReviewField()">+ Add Review</button>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">Save Product</button>
+                </form>
+            </section>
+            
+            <!-- Orders -->
+            <section id="orders-section" class="page-section">
+                <h1>Orders</h1>
+                <div class="card"><table id="orders-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+            </section>
+            
+            <!-- Settings -->
+            <section id="settings-section" class="page-section">
+                <h1>Website Settings</h1>
+                <form id="settings-form" class="card">
+                    <div class="form-group"><label for="privacyPolicy">Privacy Policy</label><textarea id="privacyPolicy" rows="10"></textarea></div>
+                    <div class="form-group"><label for="returnPolicy">Return Policy</label><textarea id="returnPolicy" rows="10"></textarea></div>
+                     <div class="form-group"><label for="terms">Terms & Conditions</label><textarea id="terms" rows="10"></textarea></div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </section>
+        </main>
+    </div>
+    
+     <nav class="bottom-nav" id="bottom-nav">
+        <a href="#" class="active" onclick="showSection('dashboard-section', this)">Dashboard</a>
+        <a href="#" onclick="showSection('products-section', this)">Products</a>
+        <a href="#" onclick="showSection('orders-section', this)">Orders</a>
+        <a href="#" onclick="showSection('settings-section', this)">Settings</a>
+    </nav>
+    
+    <script>
+        const db = {
+            get: (key) => JSON.parse(localStorage.getItem(key) || '[]'),
+            set: (key, data) => localStorage.setItem(key, JSON.stringify(data)),
+            getSettings: () => JSON.parse(localStorage.getItem('settings') || '{}'),
+            setSettings: (data) => localStorage.setItem('settings', JSON.stringify(data))
+        };
+        
+        // State for the new media uploader
+        let productMedia = []; // Stores { id, file, type, isSaved, url }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            loadProducts();
+            loadOrders();
+            loadSettings();
+            document.getElementById('product-form').addEventListener('submit', saveProduct);
+            document.getElementById('settings-form').addEventListener('submit', saveSettings);
+            // Media uploader event listener
+            document.getElementById('media-input').addEventListener('change', handleMediaFiles);
+        });
+
+        function showSection(sectionId, navLink = null) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            if (navLink) {
+                 document.querySelectorAll('#sidebar-nav a, #bottom-nav a').forEach(link => link.classList.remove('active'));
+                 document.querySelectorAll('#sidebar-nav a, #bottom-nav a').forEach(link => { if (link.getAttribute('onclick').includes(sectionId)) link.classList.add('active'); });
+            }
+            
+            if (sectionId === 'add-product-section' && !document.getElementById('product-id').value) {
+                resetProductForm();
+            } else if (sectionId === 'products-section') {
+                loadProducts();
+            }
+        }
+        
+        function loadDashboard() { /* ... unchanged ... */ }
+        function loadProducts() { /* ... unchanged ... */ }
+        
+        // MEDIA UPLOADER FUNCTIONS
+        function handleMediaFiles(event) {
+            const files = event.target.files;
+            for (const file of files) {
+                const mediaItem = {
+                    id: Date.now() + Math.random(),
+                    file: file,
+                    type: file.type.startsWith('image/') ? 'image' : 'video',
+                    isSaved: false
+                };
+                productMedia.push(mediaItem);
+            }
+            renderMediaPreview();
+        }
+
+        function renderMediaPreview() {
+            const previewContainer = document.getElementById('media-preview');
+            previewContainer.innerHTML = '';
+            let isCoverSet = false;
+
+            productMedia.forEach(item => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                
+                const url = item.isSaved ? item.url : URL.createObjectURL(item.file);
+                
+                if (item.type === 'image') {
+                    previewItem.innerHTML = `<img src="${url}" alt="preview">`;
+                    if (!isCoverSet) {
+                        previewItem.innerHTML += `<div class="cover-badge">Cover</div>`;
+                        isCoverSet = true;
+                    }
+                } else { // video
+                    previewItem.innerHTML = `<video src="${url}"></video>`;
+                }
+                
+                previewItem.innerHTML += `<button type="button" class="remove-media-btn" onclick="removeMediaItem(${item.id})">&times;</button>`;
+                previewContainer.appendChild(previewItem);
+            });
+        }
+
+        function removeMediaItem(id) {
+            productMedia = productMedia.filter(item => item.id !== id);
+            renderMediaPreview();
+        }
+
+
+        async function saveProduct(e) {
+            e.preventDefault();
+            const productId = document.getElementById('product-id').value;
+            let products = db.get('products');
+            const oldProduct = productId ? products.find(p => p.id === productId) : null;
+
+            // --- Media Validation ---
+            if (productMedia.filter(m => m.type === 'image').length === 0) {
+                alert('Please upload at least one image for the product.');
+                return;
+            }
+            
+            const qrCodeFile = document.getElementById('qrCode').files[0];
+            if (!oldProduct && !qrCodeFile) {
+                alert('Please upload a Payment QR Code for new products.');
+                return;
+            }
+
+            // --- Process Media ---
+            let mainImage = null;
+            let galleryImages = [];
+            let video = null;
+
+            for (const item of productMedia) {
+                const base64Url = item.isSaved ? item.url : await toBase64(item.file);
+                if (item.type === 'image') {
+                    if (!mainImage) mainImage = base64Url;
+                    galleryImages.push(base64Url);
+                } else if (item.type === 'video') {
+                    video = base64Url;
+                }
+            }
+
+            // --- Process Other Files ---
+            const qrCode = qrCodeFile ? await toBase64(qrCodeFile) : oldProduct?.qrCode;
+            let delivery = oldProduct ? oldProduct.delivery : {};
+            const deliveryType = document.getElementById('deliveryType').value;
+            const deliveryFile = document.getElementById('deliveryFile').files[0];
+            const deliveryLink = document.getElementById('deliveryLink').value;
+
+            if (deliveryType === 'file' && deliveryFile) {
+                delivery = { type: 'file', value: await toBase64(deliveryFile) };
+            } else if (deliveryType === 'link' && deliveryLink) {
+                delivery = { type: 'link', value: deliveryLink };
+            }
+
+            // --- Collect other data ---
+            const reviews = [];
+            document.querySelectorAll('.review-field').forEach(field => {
+                reviews.push({ name: field.querySelector('.review-name').value, rating: parseInt(field.querySelector('.review-rating').value), comment: field.querySelector('.review-comment').value, likes: parseInt(field.querySelector('.review-likes').value), dislikes: parseInt(field.querySelector('.review-dislikes').value), });
+            });
+
+            const productData = {
+                id: productId || 'PROD' + Date.now(),
+                title: document.getElementById('title').value,
+                originalPrice: parseFloat(document.getElementById('originalPrice').value),
+                offerPrice: parseFloat(document.getElementById('offerPrice').value),
+                mainImage: mainImage,
+                images: galleryImages,
+                video: video,
+                description: document.getElementById('description').innerHTML,
+                qrCode: qrCode,
+                delivery: delivery,
+                referral: { code: document.getElementById('referralCode').value, discount: parseInt(document.getElementById('referralDiscount').value) || 0 },
+                ratings: { '5': parseInt(document.getElementById('rating-5').value) || 0, '4': parseInt(document.getElementById('rating-4').value) || 0, '3': parseInt(document.getElementById('rating-3').value) || 0, '2': parseInt(document.getElementById('rating-2').value) || 0, '1': parseInt(document.getElementById('rating-1').value) || 0 },
+                reviews: reviews
+            };
+
+            if (productId) {
+                const index = products.findIndex(p => p.id === productId);
+                products[index] = productData;
+            } else {
+                products.push(productData);
+            }
+            
+            db.set('products', products);
+            alert('Product saved successfully!');
+            showSection('products-section');
+        }
+
+        function editProduct(productId) {
+            const product = db.get('products').find(p => p.id === productId);
+            if (!product) return;
+            
+            resetProductForm();
+            document.getElementById('form-title').innerText = 'Edit Product';
+            document.getElementById('product-id').value = product.id;
+            document.getElementById('title').value = product.title;
+            document.getElementById('originalPrice').value = product.originalPrice;
+            document.getElementById('offerPrice').value = product.offerPrice;
+            document.getElementById('description').innerHTML = product.description;
+            
+            // --- Populate Media for Editing ---
+            productMedia = [];
+            if (product.images) {
+                product.images.forEach(imgUrl => {
+                    productMedia.push({ id: Math.random(), url: imgUrl, type: 'image', isSaved: true });
+                });
+            }
+            if (product.video) {
+                productMedia.push({ id: Math.random(), url: product.video, type: 'video', isSaved: true });
+            }
+            renderMediaPreview();
+            
+            // --- Populate other fields ---
+            if (product.delivery && product.delivery.type) {
+                document.getElementById('deliveryType').value = product.delivery.type;
+                if(product.delivery.type === 'link'){ document.getElementById('deliveryLink').value = product.delivery.value; }
+                toggleDeliveryInput();
+            }
+            document.getElementById('referralCode').value = product.referral.code;
+            document.getElementById('referralDiscount').value = product.referral.discount;
+            for(let i=1; i<=5; i++) document.getElementById(`rating-${i}`).value = product.ratings[i];
+            
+            const reviewsContainer = document.getElementById('reviews-container');
+            reviewsContainer.innerHTML = '';
+            product.reviews.forEach(r => addReviewField(r));
+            
+            showSection('add-product-section');
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                let products = db.get('products');
+                products = products.filter(p => p.id !== productId);
+                db.set('products', products);
+                loadProducts();
+                loadDashboard();
+            }
+        }
+        
+        function resetProductForm() {
+            document.getElementById('product-form').reset();
+            document.getElementById('product-id').value = '';
+            document.getElementById('description').innerHTML = '';
+            document.getElementById('form-title').innerText = 'Add New Product';
+            document.getElementById('reviews-container').innerHTML = '';
+            document.getElementById('discount-percent').textContent = '0';
+            // Reset media uploader
+            productMedia = [];
+            renderMediaPreview();
+        }
+        
+        // --- Other functions (unchanged) ---
+        function loadOrders() { const orders = db.get('orders'); const tableBody = document.querySelector('#orders-table tbody'); tableBody.innerHTML = ''; orders.reverse().forEach(o => { tableBody.innerHTML += `<tr><td>${o.id}</td><td>${o.customer.name}<br>${o.customer.mobile}</td><td>₹${o.total.toFixed(2)}</td><td><select onchange="updateOrderStatus('${o.id}', this.value)"><option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option><option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option></select></td><td>${new Date(parseInt(o.id.replace('ORD',''))).toLocaleString()}</td></tr>`; }); }
+        function updateOrderStatus(orderId, newStatus) { let orders = db.get('orders'); const order = orders.find(o => o.id === orderId); if (order) { order.status = newStatus; db.set('orders', orders); loadDashboard(); } }
+        function loadSettings() { const settings = db.getSettings(); document.getElementById('privacyPolicy').value = settings.privacyPolicy || ''; document.getElementById('returnPolicy').value = settings.returnPolicy || ''; document.getElementById('terms').value = settings.terms || ''; }
+        function saveSettings(e) { e.preventDefault(); const settings = { privacyPolicy: document.getElementById('privacyPolicy').value, returnPolicy: document.getElementById('returnPolicy').value, terms: document.getElementById('terms').value, }; db.setSettings(settings); alert('Settings saved!'); }
+        function toBase64(file) { return new Promise((resolve, reject) => { if (!file) { resolve(null); return; } const reader = new FileReader(); reader.readAsDataURL(file); reader.onload = () => resolve(reader.result); reader.onerror = error => reject(error); }); }
+        function calculateDiscount() { const original = parseFloat(document.getElementById('originalPrice').value) || 0; const offer = parseFloat(document.getElementById('offerPrice').value) || 0; if (original > 0 && offer > 0 && offer < original) { const discount = Math.round(((original - offer) / original) * 100); document.getElementById('discount-percent').textContent = discount; } else { document.getElementById('discount-percent').textContent = 0; } }
+        function toggleDeliveryInput() { const type = document.getElementById('deliveryType').value; document.getElementById('delivery-file-input').style.display = type === 'file' ? 'block' : 'none'; document.getElementById('delivery-link-input').style.display = type === 'link' ? 'block' : 'none'; }
+        function formatDoc(cmd, value = null) { document.execCommand(cmd, false, value); }
+        async function insertImageInEditor(event) { const file = event.target.files[0]; if (file) { const base64Image = await toBase64(file); formatDoc('insertHTML', `<img src="${base64Image}" style="max-width:100%; border-radius: 8px;">`); } }
+        function addReviewField(review = { name: '', rating: 5, comment: '', likes: 0, dislikes: 0 }) { const div = document.createElement('div'); div.className = 'review-field card'; div.style.marginTop = '15px'; div.innerHTML = `<div class="form-grid"><input type="text" class="review-name" placeholder="Author Name" value="${review.name}" required><select class="review-rating"><option value="5" ${review.rating == 5 ? 'selected' : ''}>5 Stars</option><option value="4" ${review.rating == 4 ? 'selected' : ''}>4 Stars</option><option value="3" ${review.rating == 3 ? 'selected' : ''}>3 Stars</option><option value="2" ${review.rating == 2 ? 'selected' : ''}>2 Stars</option><option value="1" ${review.rating == 1 ? 'selected' : ''}>1 Star</option></select></div><textarea class="review-comment" placeholder="Review Comment..." style="margin-top: 10px; width:100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e0;">${review.comment}</textarea><div class="form-grid" style="margin-top:10px;"><input type="number" class="review-likes" placeholder="Likes" value="${review.likes}"><input type="number" class="review-dislikes" placeholder="Dislikes" value="${review.dislikes}"></div>`; document.getElementById('reviews-container').appendChild(div); }
+        // Minified unchanged functions to save space
+        loadDashboard=()=>{const t=db.get("products"),e=db.get("orders"),o=e.filter(t=>"Completed"===t.status).reduce((t,e)=>t+e.total,0);document.getElementById("total-products").textContent=t.length,document.getElementById("total-orders").textContent=e.length,document.getElementById("total-sales").textContent=`₹${o.toFixed(2)}`};loadProducts=()=>{const t=db.get("products"),e=document.querySelector("#products-table tbody");e.innerHTML="",t.forEach(t=>{e.innerHTML+=`<tr>\n                        <td><img src="${t.mainImage}" width="50" height="50" style="object-fit:cover; border-radius: 4px;"></td>\n                        <td>${t.title}</td>\n                        <td>₹${t.offerPrice}</td>\n                        <td>\n                            <button class="btn btn-secondary" onclick="editProduct('${t.id}')">Edit</button>\n                            <button class="btn btn-danger" onclick="deleteProduct('${t.id}')">Delete</button>\n                        </td>\n                    </tr>`})};
+    </script>
+</body>
+</html>

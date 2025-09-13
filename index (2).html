@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saurav Yadav - Digital Store</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #50e3c2;
+            --text-color: #333;
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 20px rgba(0,0,0,0.1), 0 6px 6px rgba(0,0,0,0.15);
+            --border-radius: 15px;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body { font-family: 'Poppins', sans-serif; margin: 0; background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; }
+        .container { max-width: 1200px; margin: auto; padding: 20px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Header */
+        header { background: var(--card-bg); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .brand-name { font-size: 1.8em; font-weight: 700; color: var(--primary-color); text-decoration: none; }
+        .nav-icons { display: flex; align-items: center; gap: 20px; }
+        .cart-icon { position: relative; cursor: pointer; }
+        .cart-icon svg { width: 28px; height: 28px; }
+        .cart-count { position: absolute; top: -8px; right: -10px; background: var(--secondary-color); color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; justify-content: center; align-items: center; font-size: 0.8em; font-weight: 600; }
+        .cart-dropdown { display: none; position: absolute; top: 40px; right: 0; background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow); width: 350px; z-index: 1001; padding: 15px; }
+        .cart-dropdown.active { display: block; }
+        .cart-item { display: flex; gap: 10px; margin-bottom: 10px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-info h4 { margin: 0; font-size: 0.9em; }
+        .cart-item-info p { margin: 5px 0; font-size: 0.8em; }
+        .cart-item-remove { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.2em; }
+        #cart-total { font-weight: 700; text-align: right; margin-top: 15px; }
+        .cart-checkout-btn { display: block; width: 100%; background: var(--primary-color); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 10px; text-decoration: none; }
+
+        /* Product Grid */
+        #product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .product-card { background: var(--card-bg); border-radius: var(--border-radius); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; position: relative; }
+        .product-card:hover { transform: translateY(-10px) scale(1.03); box-shadow: var(--shadow); }
+        .product-image { width: 100%; height: 200px; object-fit: cover; }
+        .product-info { padding: 20px; }
+        .product-title { font-size: 1.2em; font-weight: 600; margin: 0 0 10px; height: 50px; overflow: hidden; }
+        .product-pricing { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+        .offer-price { font-size: 1.5em; font-weight: 700; color: var(--primary-color); }
+        .original-price { text-decoration: line-through; color: #999; }
+        .discount-badge { background: #e5f9e0; color: #34a853; padding: 3px 8px; border-radius: 5px; font-weight: 600; font-size: 0.8em; }
+        .product-ratings { display: flex; align-items: center; gap: 5px; color: #fbbc05; font-size: 0.9em; }
+        .timer { background: rgba(255, 107, 107, 0.1); color: #ff6b6b; text-align: center; padding: 8px; border-radius: 8px; margin: 15px 0; font-weight: 600; }
+        .product-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn { padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background-color 0.3s; font-size: 0.9em; text-align: center; }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-secondary { background: #e9ecef; color: var(--text-color); }
+        .btn-primary:hover { background: #3a7ac8; }
+        .btn-secondary:hover { background: #dde2e7; }
+        
+        /* Product Detail Page */
+        #product-detail-page { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; }
+        .product-gallery { }
+        #main-image { width: 100%; height: 400px; object-fit: cover; border-radius: var(--border-radius); box-shadow: var(--shadow); }
+        .thumbnail-container { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        .thumbnail { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.3s; }
+        .thumbnail.active { border-color: var(--primary-color); }
+        .product-video { margin-top: 20px; }
+        .product-video video { width: 100%; border-radius: var(--border-radius); }
+        
+        .product-details-info h1 { font-size: 2.2em; margin: 0 0 10px; }
+        .description-content { margin-top: 20px; padding: 15px; background: #f0f2f5; border-radius: 10px; }
+        .description-content img { max-width: 100%; border-radius: 10px; margin: 10px 0; }
+
+        .ratings-reviews-section { margin-top: 30px; grid-column: 1 / -1; }
+        .ratings-breakdown { display: flex; gap: 20px; align-items: center; }
+        .overall-rating { text-align: center; }
+        .overall-rating .score { font-size: 3em; font-weight: 700; color: var(--primary-color); }
+        .rating-bars { flex-grow: 1; }
+        .rating-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+        .progress-bar { flex-grow: 1; background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden; }
+        .progress { background: #fbbc05; height: 100%; }
+        
+        .review-card { background: var(--card-bg); padding: 20px; border-radius: var(--border-radius); margin-top: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+        .review-header { display: flex; justify-content: space-between; align-items: center; }
+        .review-author { font-weight: 600; }
+        .review-rating { display: flex; gap: 2px; color: #fbbc05; }
+        .review-body { margin: 10px 0; }
+        .review-actions { display: flex; gap: 15px; align-items: center; color: #777; font-size: 0.9em; }
+        .review-actions button { background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 5px; color: inherit; }
+
+        /* Checkout Page */
+        .checkout-form { max-width: 700px; margin: auto; background: var(--card-bg); padding: 30px; border-radius: var(--border-radius); box-shadow: var(--shadow); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .referral-section { margin-top: 20px; display: flex; gap: 10px; }
+
+        /* Payment Page */
+        .payment-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 900px; margin: 40px auto; background: var(--card-bg); padding: 40px; border-radius: var(--border-radius); box-shadow: var(--shadow); }
+        .order-summary { border-right: 1px solid #eee; padding-right: 40px; }
+        .order-summary h3, .payment-section h3 { font-size: 1.5em; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; margin-bottom: 20px; }
+        .summary-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .summary-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; }
+        .summary-total { margin-top: 20px; font-weight: 700; font-size: 1.2em; text-align: right; }
+        .payment-section { text-align: center; }
+        #qr-code-img { max-width: 250px; border-radius: 10px; }
+        #payment-instructions { margin-top: 15px; font-size: 0.9em; color: #555; }
+        #utr-section { display: none; margin-top: 20px; }
+        #utr-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; text-align: center; font-size: 1.2em; letter-spacing: 2px; }
+        #file-access-section { display: none; text-align: center; padding: 40px; background: #e5f9e0; border-radius: 10px; margin-top: 20px; }
+
+        /* Footer */
+        footer { background: #333; color: white; text-align: center; padding: 40px 20px; margin-top: 50px; }
+        .footer-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
+        .footer-links a { color: white; text-decoration: none; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 30px; border: 1px solid #888; width: 80%; max-width: 700px; border-radius: var(--border-radius); position: relative; }
+        .close-modal { color: #aaa; position: absolute; top: 15px; right: 25px; font-size: 28px; font-weight: bold; cursor: pointer; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            #product-detail-page, .payment-container { grid-template-columns: 1fr; }
+            .order-summary { border-right: none; border-bottom: 1px solid #eee; padding-right: 0; padding-bottom: 20px; margin-bottom: 20px; }
+        }
+        @media (max-width: 768px) {
+            .brand-name { font-size: 1.5em; }
+            .product-card { text-align: center; }
+            .product-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="brand-name" onclick="showPage('product-list-page')">Saurav Yadav</a>
+        <div class="nav-icons">
+            <div class="cart-icon" onclick="toggleCartDropdown()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c.51 0 .962-.344 1.087-.849l1.855-6.94a1.125 1.125 0 00-.94-1.465h-9.948V3.75a.75.75 0 00-.75-.75H3.75M16.5 18.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8.25 18.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                </svg>
+                <span class="cart-count" id="cart-count">0</span>
+                <div class="cart-dropdown" id="cart-dropdown">
+                    <div id="cart-items-container">Your cart is empty.</div>
+                    <div id="cart-total"></div>
+                    <a href="#" class="cart-checkout-btn" onclick="goToCheckout()">Checkout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Product Listing Page -->
+        <div id="product-list-page" class="page active">
+            <h2>Our Digital Products</h2>
+            <div id="product-grid"></div>
+        </div>
+
+        <!-- Product Detail Page -->
+        <div id="product-detail-page" class="page"></div>
+
+        <!-- Checkout Page -->
+        <div id="checkout-page" class="page">
+             <div class="checkout-form">
+                <h2>Checkout</h2>
+                <form id="checkout-form" onsubmit="processOrder(event)">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="tel" id="mobile" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" required>
+                    </div>
+                     <div class="form-group">
+                        <label for="pincode">Pincode</label>
+                        <input type="text" id="pincode" required>
+                    </div>
+                    <div class="form-group">
+                        <h4>Referral Code</h4>
+                        <div class="referral-section">
+                            <input type="text" id="referral-code" placeholder="Enter referral code">
+                            <button type="button" class="btn btn-secondary" onclick="applyReferral()">Apply</button>
+                        </div>
+                        <p id="referral-status"></p>
+                    </div>
+                    <h3>Order Summary</h3>
+                    <div id="checkout-summary"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.2em;">Proceed to Payment</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Payment Page -->
+        <div id="payment-page" class="page">
+            <div class="payment-container">
+                <div class="order-summary" id="payment-order-summary"></div>
+                <div class="payment-section">
+                    <h3>Scan & Pay</h3>
+                    <img id="qr-code-img" src="" alt="Payment QR Code">
+                    <p id="payment-instructions">Scan the QR code with any UPI app to pay.</p>
+                    <button id="continue-btn" class="btn btn-primary" style="display:none; width: 100%; margin-top: 20px;" onclick="showUtrInput()">Continue</button>
+                    <div id="utr-section">
+                        <label for="utr-input">Enter 12-digit UTR/Transaction ID</label>
+                        <input type="text" id="utr-input" maxlength="12" oninput="validateUtr()">
+                        <button id="submit-utr-btn" class="btn btn-primary" style="width:100%; margin-top: 10px;" disabled onclick="verifyUtrAndDeliver()">Verify & Get Access</button>
+                    </div>
+                    <div id="file-access-section"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    
+    <footer>
+        <div class="footer-links">
+            <a href="#" onclick="showPolicy('privacy')">Privacy Policy</a>
+            <a href="#" onclick="showPolicy('return')">Return Policy</a>
+            <a href="#" onclick="showPolicy('terms')">Terms & Conditions</a>
+        </div>
+        <p>&copy; 2024 Saurav Yadav. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Modal for Policies -->
+    <div id="policy-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modal-title"></h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const db = {
+            get: (key) => JSON.parse(localStorage.getItem(key) || '[]'),
+            set: (key, data) => localStorage.setItem(key, JSON.stringify(data)),
+            getSettings: () => JSON.parse(localStorage.getItem('settings') || '{}'),
+            setSettings: (data) => localStorage.setItem('settings', JSON.stringify(data))
+        };
+
+        let currentCheckoutData = { items: [], total: 0, referralApplied: false };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            renderProductList();
+            startGlobalTimer();
+        });
+
+        function showPage(pageId, param = null) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            if (pageId === 'product-detail-page' && param) {
+                renderProductDetail(param);
+            }
+            if(pageId === 'checkout-page' && param){
+                renderCheckoutPage(param);
+            }
+        }
+        
+        function startGlobalTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+                const diff = endOfDay - now;
+
+                const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const formattedTime = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                
+                document.querySelectorAll('.timer-countdown').forEach(el => {
+                    el.textContent = formattedTime;
+                });
+            }, 1000);
+        }
+
+        function renderProductList() {
+            const products = db.get('products');
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            if (products.length === 0) {
+                grid.innerHTML = '<p>No products available right now. Please check back later.</p>';
+                return;
+            }
+            products.forEach(p => {
+                const discount = Math.round(((p.originalPrice - p.offerPrice) / p.originalPrice) * 100);
+                const totalRatings = Object.values(p.ratings).reduce((a, b) => a + b, 0);
+                const avgRating = totalRatings > 0 ? (Object.keys(p.ratings).reduce((sum, key) => sum + parseInt(key) * p.ratings[key], 0) / totalRatings).toFixed(1) : 'N/A';
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.mainImage}" alt="${p.title}" class="product-image" onclick="showPage('product-detail-page', '${p.id}')">
+                    <div class="product-info">
+                        <h3 class="product-title" onclick="showPage('product-detail-page', '${p.id}')">${p.title}</h3>
+                        <div class="product-pricing">
+                            <span class="offer-price">₹${p.offerPrice}</span>
+                            <span class="original-price">₹${p.originalPrice}</span>
+                            <span class="discount-badge">${discount}% OFF</span>
+                        </div>
+                        <div class="product-ratings">
+                            <span>${'★'.repeat(Math.round(avgRating))}${'☆'.repeat(5-Math.round(avgRating))}</span>
+                            <span>(${totalRatings} ratings)</span>
+                        </div>
+                        <div class="timer">Deal Ends in <span class="timer-countdown">00:00:00</span></div>
+                        <div class="product-actions">
+                            <button class="btn btn-secondary" onclick="addToCart('${p.id}')">Add to Cart</button>
+                            <button class="btn btn-primary" onclick="buyNow('${p.id}')">Buy Now</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        function renderProductDetail(productId) {
+            const products = db.get('products');
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                showPage('product-list-page');
+                return;
+            }
+            const detailContainer = document.getElementById('product-detail-page');
+            const discount = Math.round(((product.originalPrice - product.offerPrice) / product.originalPrice) * 100);
+            const totalRatings = Object.values(product.ratings).reduce((a, b) => a + b, 0);
+            const avgRating = totalRatings > 0 ? (Object.keys(product.ratings).reduce((sum, key) => sum + parseInt(key) * product.ratings[key], 0) / totalRatings).toFixed(1) : '0';
+            
+            const thumbnailsHTML = product.images.map((img, index) => `<img src="${img}" class="thumbnail ${index === 0 ? 'active' : ''}" onclick="changeMainImage(this, '${img}')">`).join('');
+            
+            let ratingsBreakdownHTML = '';
+            for (let i = 5; i >= 1; i--) {
+                const percentage = totalRatings > 0 ? (product.ratings[i] / totalRatings) * 100 : 0;
+                ratingsBreakdownHTML += `
+                    <div class="rating-bar-row">
+                        <span>${i} ★</span>
+                        <div class="progress-bar"><div class="progress" style="width: ${percentage}%"></div></div>
+                        <span>${product.ratings[i]}</span>
+                    </div>
+                `;
+            }
+
+            const reviewsHTML = product.reviews.map((review, index) => `
+                <div class="review-card">
+                    <div class="review-header">
+                        <span class="review-author">${review.name}</span>
+                        <span class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</span>
+                    </div>
+                    <p class="review-body">${review.comment}</p>
+                    <div class="review-actions">
+                        <button onclick="handleLikeDislike('${product.id}', ${index}, 'like')">👍 <span id="like-${product.id}-${index}">${review.likes}</span></button>
+                        <button onclick="handleLikeDislike('${product.id}', ${index}, 'dislike')">👎 <span id="dislike-${product.id}-${index}">${review.dislikes}</span></button>
+                        <span style="color: #34a853; font-weight: 600;">✔ Verified Purchase</span>
+                    </div>
+                </div>
+            `).join('');
+
+            detailContainer.innerHTML = `
+                <div class="product-gallery">
+                    <img id="main-image" src="${product.mainImage}" alt="${product.title}">
+                    <div class="thumbnail-container">${thumbnailsHTML}</div>
+                    ${product.video ? `<div class="product-video"><video controls src="${product.video}"></video></div>` : ''}
+                </div>
+                <div class="product-details-info">
+                    <h1>${product.title}</h1>
+                    <div class="product-pricing">
+                        <span class="offer-price">₹${product.offerPrice}</span>
+                        <span class="original-price">₹${product.originalPrice}</span>
+                        <span class="discount-badge">${discount}% OFF</span>
+                    </div>
+                    <div class="timer">Deal Ends in <span class="timer-countdown">00:00:00</span></div>
+                     <div class="product-actions">
+                        <button class="btn btn-secondary" onclick="addToCart('${product.id}')">Add to Cart</button>
+                        <button class="btn btn-primary" onclick="buyNow('${product.id}')">Buy Now</button>
+                    </div>
+                    <h3>Description</h3>
+                    <div class="description-content">${product.description}</div>
+                </div>
+                <div class="ratings-reviews-section">
+                    <h2>Ratings & Reviews</h2>
+                    <div class="ratings-breakdown">
+                        <div class="overall-rating">
+                            <div class="score">${avgRating}</div>
+                            <div>(${totalRatings} Ratings)</div>
+                        </div>
+                        <div class="rating-bars">${ratingsBreakdownHTML}</div>
+                    </div>
+                    ${reviewsHTML}
+                </div>
+            `;
+        }
+
+        function changeMainImage(thumbElement, newSrc) {
+            document.getElementById('main-image').src = newSrc;
+            document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+            thumbElement.classList.add('active');
+        }
+
+        function handleLikeDislike(productId, reviewIndex, type) {
+            let products = db.get('products');
+            let product = products.find(p => p.id === productId);
+            if (product) {
+                let review = product.reviews[reviewIndex];
+                review[type === 'like' ? 'likes' : 'dislikes']++;
+                db.set('products', products);
+                document.getElementById(`${type}-${productId}-${reviewIndex}`).textContent = review[type === 'like' ? 'likes' : 'dislikes'];
+            }
+        }
+        
+        // Cart Logic
+        function addToCart(productId) {
+            let cart = db.get('cart');
+            const product = db.get('products').find(p => p.id === productId);
+            if(!product) return;
+            
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ id: productId, quantity: 1, price: product.offerPrice, title: product.title, image: product.mainImage });
+            }
+            db.set('cart', cart);
+            updateCartCount();
+            alert(`${product.title} added to cart!`);
+        }
+
+        function updateCartCount() {
+            const cart = db.get('cart');
+            document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function toggleCartDropdown() {
+            const dropdown = document.getElementById('cart-dropdown');
+            if (dropdown.classList.contains('active')) {
+                dropdown.classList.remove('active');
+                return;
+            }
+            renderCartDropdown();
+            dropdown.classList.add('active');
+        }
+
+        function renderCartDropdown() {
+            const cart = db.get('cart');
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            if (cart.length === 0) {
+                container.innerHTML = 'Your cart is empty.';
+                totalEl.innerHTML = '';
+                document.querySelector('.cart-checkout-btn').style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.title}">
+                        <div class="cart-item-info">
+                            <h4>${item.title}</h4>
+                            <p>${item.quantity} x ₹${item.price}</p>
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">&times;</button>
+                    </div>
+                `;
+            });
+            totalEl.innerHTML = `Total: ₹${total.toFixed(2)}`;
+            document.querySelector('.cart-checkout-btn').style.display = 'block';
+        }
+
+        function removeFromCart(productId) {
+            let cart = db.get('cart');
+            cart = cart.filter(item => item.id !== productId);
+            db.set('cart', cart);
+            updateCartCount();
+            renderCartDropdown();
+        }
+
+        function goToCheckout() {
+            const cart = db.get('cart');
+            if (cart.length > 0) {
+                const items = cart.map(item => ({ id: item.id, quantity: item.quantity }));
+                showPage('checkout-page', { items });
+                toggleCartDropdown();
+            }
+        }
+        
+        function buyNow(productId){
+             showPage('checkout-page', { items: [{ id: productId, quantity: 1 }] });
+        }
+        
+        // Checkout and Payment Logic
+        function renderCheckoutPage(data) {
+            const products = db.get('products');
+            let total = 0;
+            const summaryEl = document.getElementById('checkout-summary');
+            summaryEl.innerHTML = '';
+
+            currentCheckoutData.items = data.items.map(item => {
+                const product = products.find(p => p.id === item.id);
+                total += product.offerPrice * item.quantity;
+                return { ...product, quantity: item.quantity };
+            });
+            currentCheckoutData.total = total;
+            currentCheckoutData.referralApplied = false;
+
+            currentCheckoutData.items.forEach(item => {
+                 summaryEl.innerHTML += `<p>${item.title} (x${item.quantity}) - ₹${(item.offerPrice * item.quantity).toFixed(2)}</p>`;
+            });
+            summaryEl.innerHTML += `<hr><h4>Total: <span id="checkout-total">₹${total.toFixed(2)}</span></h4>`;
+            
+            document.getElementById('referral-code').value = '';
+            document.getElementById('referral-status').textContent = '';
+        }
+        
+        function applyReferral() {
+            const code = document.getElementById('referral-code').value.trim();
+            const statusEl = document.getElementById('referral-status');
+            if (!code || currentCheckoutData.referralApplied) return;
+            
+            const productWithReferral = currentCheckoutData.items[0]; 
+            if (productWithReferral && productWithReferral.referral.code && productWithReferral.referral.code === code) {
+                const discount = productWithReferral.referral.discount;
+                const discountAmount = (currentCheckoutData.total * discount) / 100;
+                const newTotal = currentCheckoutData.total - discountAmount;
+                
+                document.getElementById('checkout-total').textContent = `₹${newTotal.toFixed(2)} (₹${currentCheckoutData.total.toFixed(2)} - ${discount}% OFF)`;
+                statusEl.textContent = `Success! ${discount}% discount applied.`;
+                statusEl.style.color = 'green';
+                currentCheckoutData.referralApplied = true;
+                currentCheckoutData.finalTotal = newTotal;
+            } else {
+                statusEl.textContent = 'Invalid referral code.';
+                statusEl.style.color = 'red';
+            }
+        }
+
+        function processOrder(event) {
+            event.preventDefault();
+            const finalTotal = currentCheckoutData.finalTotal || currentCheckoutData.total;
+            const order = {
+                id: 'ORD' + Date.now(),
+                customer: {
+                    name: document.getElementById('name').value,
+                    mobile: document.getElementById('mobile').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    pincode: document.getElementById('pincode').value,
+                },
+                items: currentCheckoutData.items.map(p => ({ id: p.id, title: p.title, quantity: p.quantity, price: p.offerPrice })),
+                total: finalTotal,
+                status: 'Pending',
+                utr: null
+            };
+            
+            let orders = db.get('orders');
+            orders.push(order);
+            db.set('orders', orders);
+            
+            if(db.get('cart').length > 0 && currentCheckoutData.items.some(item => db.get('cart').find(c => c.id === item.id))) {
+                db.set('cart', []);
+                updateCartCount();
+            }
+            
+            renderPaymentPage(order);
+            showPage('payment-page');
+        }
+
+        function renderPaymentPage(order) {
+            const summaryEl = document.getElementById('payment-order-summary');
+            summaryEl.innerHTML = `<h3>Order Summary</h3>`;
+            order.items.forEach(item => {
+                const product = db.get('products').find(p => p.id === item.id);
+                summaryEl.innerHTML += `
+                    <div class="summary-item">
+                        <img src="${product.mainImage}" alt="${item.title}">
+                        <div>
+                            <h4>${item.title}</h4>
+                            <p>${item.quantity} x ₹${item.price}</p>
+                        </div>
+                    </div>`;
+            });
+            summaryEl.innerHTML += `<div class="summary-total">Total Amount: ₹${order.total.toFixed(2)}</div>`;
+            
+            const mainProduct = db.get('products').find(p => p.id === order.items[0].id);
+            document.getElementById('qr-code-img').src = mainProduct.qrCode;
+            
+            document.getElementById('continue-btn').style.display = 'none';
+            document.getElementById('utr-section').style.display = 'none';
+            document.getElementById('file-access-section').style.display = 'none';
+            document.getElementById('utr-input').value = '';
+            document.getElementById('submit-utr-btn').disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('continue-btn').style.display = 'block';
+            }, 25000);
+
+            window.currentOrderId = order.id;
+        }
+
+        function showUtrInput() {
+            document.getElementById('utr-section').style.display = 'block';
+            document.getElementById('continue-btn').style.display = 'none';
+        }
+
+        function validateUtr() {
+            const utrInput = document.getElementById('utr-input');
+            const submitBtn = document.getElementById('submit-utr-btn');
+            utrInput.value = utrInput.value.replace(/[^0-9]/g, '');
+            submitBtn.disabled = utrInput.value.length !== 12;
+        }
+
+        function verifyUtrAndDeliver() {
+            const utr = document.getElementById('utr-input').value;
+            let orders = db.get('orders');
+            let order = orders.find(o => o.id === window.currentOrderId);
+            
+            if(order) {
+                order.utr = utr;
+                order.status = 'Completed';
+                db.set('orders', orders);
+
+                const product = db.get('products').find(p => p.id === order.items[0].id);
+                const delivery = product.delivery;
+                const accessEl = document.getElementById('file-access-section');
+                
+                if (delivery.type === 'file') {
+                    accessEl.innerHTML = `
+                        <h4>Payment Verified!</h4>
+                        <p>Click below to download your file.</p>
+                        <a href="${delivery.value}" download class="btn btn-primary">Download Now</a>
+                    `;
+                } else if (delivery.type === 'link') {
+                    accessEl.innerHTML = `
+                        <h4>Payment Verified!</h4>
+                        <p>Click below to access your content.</p>
+                        <a href="${delivery.value}" target="_blank" class="btn btn-primary">Access File</a>
+                    `;
+                }
+                accessEl.style.display = 'block';
+                document.getElementById('utr-section').style.display = 'none';
+            }
+        }
+        
+        // Modal logic
+        function showPolicy(type) {
+            const settings = db.getSettings();
+            const modal = document.getElementById('policy-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            if (type === 'privacy') {
+                title.innerText = 'Privacy Policy';
+                body.innerHTML = settings.privacyPolicy || 'Not set by admin.';
+            } else if (type === 'return') {
+                title.innerText = 'Return Policy';
+                body.innerHTML = settings.returnPolicy || 'Not set by admin.';
+            } else {
+                title.innerText = 'Terms & Conditions';
+                body.innerHTML = settings.terms || 'Not set by admin.';
+            }
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('policy-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
